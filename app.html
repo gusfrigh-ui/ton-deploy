@@ -1,0 +1,46 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>COINBASE</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(1200px 600px at 50% -10%,#12315a,#0b0f17 60%);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#e8eefc;padding:18px}
+.wrap{max-width:460px;margin:0 auto}
+.card{background:#121826cc;border:1px solid #243049;border-radius:20px;padding:20px;margin-bottom:14px}
+h1{margin:0 0 2px;font-size:20px}.sub{color:#8ea0c4;font-size:13px}
+.bal{font-size:40px;font-weight:700;letter-spacing:-.5px;margin:8px 0 0}.bal span{color:#4da3ff;font-size:20px;margin-left:6px}
+.tok{color:#8ea0c4;font-size:14px;margin-top:4px}
+.lbl{font-size:12px;color:#8ea0c4;margin:0 0 6px;text-transform:uppercase;letter-spacing:.06em}
+.addr{font-family:ui-monospace,Consolas,monospace;font-size:12px;word-break:break-all;background:#0b1220;border:1px solid #243049;border-radius:12px;padding:10px 12px}
+select,input{width:100%;padding:13px;border-radius:12px;border:1px solid #243049;background:#0b1220;color:#e8eefc;font-size:16px;margin-bottom:10px}
+button{width:100%;padding:14px;border:0;border-radius:14px;font-size:16px;font-weight:600;color:#fff;background:linear-gradient(90deg,#2b7fff,#5b5bff);cursor:pointer}
+button.sec{background:#1b2640;margin-top:8px}
+.note{font-size:12px;color:#8ea0c4;margin-top:10px}
+</style>
+<div class="wrap">
+<div class="card"><h1>🏦 COINBASE</h1><div class="sub" id="st">загрузка…</div><div class="bal" id="bal">—<span>TON</span></div><div class="tok" id="tok"></div></div>
+<div class="card"><div class="lbl">Принимать сюда</div><div class="addr" id="vault"></div><button class="sec" id="copy">Скопировать адрес</button></div>
+<div class="card"><div class="lbl">Вывод</div>
+<select id="w"></select><input id="amt" inputmode="decimal" placeholder="Сумма TON, например 1.5">
+<button id="go">Вывести</button><div class="note">Дальше бот пришлёт ссылку, и ты подтвердишь в своём кошельке. Приложение само ничего не отправляет.</div></div>
+</div>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+const VAULT='UQBxxXqHSQTrami8vxWtrvt2o0JT6efP4-GNo7P4COINBASE';
+const tg=window.Telegram&&Telegram.WebApp; try{tg.ready();tg.expand();}catch(e){}
+const $=id=>document.getElementById(id);
+$('vault').textContent=VAULT;
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(VAULT);$('copy').textContent='Скопировано ✓';}catch(e){$('copy').textContent='Выдели и скопируй вручную';}};
+let ws=[];try{const p=new URLSearchParams(location.search).get('w');ws=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(p.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));}catch(e){}
+for(const [n,a] of ws){const o=document.createElement('option');o.value=n;o.textContent=n+' · '+a.slice(0,6)+'…'+a.slice(-5);$('w').appendChild(o);}
+const fmt=(n,d)=>{const s=(Number(n)/10**d).toFixed(Math.min(d,6));return s.replace(/\.?0+$/,'')||'0';};
+(async()=>{try{
+ const a=await (await fetch('https://tonapi.io/v2/accounts/'+VAULT)).json();
+ $('bal').innerHTML=fmt(a.balance,9)+'<span>TON</span>';$('st').textContent=a.status==='active'?'🟢 активно':a.status;
+ const j=await (await fetch('https://tonapi.io/v2/accounts/'+VAULT+'/jettons')).json();
+ $('tok').textContent=(j.balances||[]).map(b=>fmt(b.balance,b.jetton.decimals??9)+' '+(b.jetton.symbol||'?')).join('  ·  ');
+}catch(e){$('st').textContent='не удалось загрузить баланс';}})();
+$('go').onclick=()=>{
+ const amt=$('amt').value.replace(',','.').trim(),name=$('w').value;
+ if(!(Number(amt)>0)||!name){alert('Укажи кошелёк и сумму');return;}
+ if(!tg||!tg.sendData){alert('Открой приложение кнопкой «📱 Приложение» в боте');return;}
+ tg.sendData(JSON.stringify({amt,name}));
+};
+</script>
