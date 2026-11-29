@@ -18,7 +18,7 @@ button.sec{background:#1b2640;margin-top:8px}
 <div class="card"><h1>🏦 COINBASE</h1><div class="sub" id="st">загрузка…</div><div class="bal" id="bal">—<span>TON</span></div><div class="tok" id="tok"></div></div>
 <div class="card"><div class="lbl">Принимать сюда</div><div class="addr" id="vault"></div><button class="sec" id="copy">Скопировать адрес</button></div>
 <div class="card"><div class="lbl">Вывод</div>
-<select id="w"></select><input id="amt" inputmode="decimal" placeholder="Сумма TON, например 1.5">
+<select id="as"><option value="TON">TON</option></select><select id="w"></select><input id="amt" inputmode="decimal" placeholder="Сумма, например 1.5">
 <button id="go">Вывести</button><div class="note">Дальше бот пришлёт ссылку, и ты подтвердишь в своём кошельке. Приложение само ничего не отправляет.</div></div>
 </div>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -36,11 +36,12 @@ const fmt=(n,d)=>{const s=(Number(n)/10**d).toFixed(Math.min(d,6));return s.repl
  $('bal').innerHTML=fmt(a.balance,9)+'<span>TON</span>';$('st').textContent=a.status==='active'?'🟢 активно':a.status;
  const j=await (await fetch('https://tonapi.io/v2/accounts/'+VAULT+'/jettons')).json();
  $('tok').textContent=(j.balances||[]).map(b=>fmt(b.balance,b.jetton.decimals??9)+' '+(b.jetton.symbol||'?')).join('  ·  ');
+ for(const b of (j.balances||[])){const o=document.createElement('option');o.value=b.jetton.symbol||'?';o.textContent=(b.jetton.symbol||'?')+' · '+fmt(b.balance,b.jetton.decimals??9);$('as').appendChild(o);}
 }catch(e){$('st').textContent='не удалось загрузить баланс';}})();
 $('go').onclick=()=>{
  const amt=$('amt').value.replace(',','.').trim(),name=$('w').value;
  if(!(Number(amt)>0)||!name){alert('Укажи кошелёк и сумму');return;}
  if(!tg||!tg.sendData){alert('Открой приложение кнопкой «📱 Приложение» в боте');return;}
- tg.sendData(JSON.stringify({amt,name}));
+ tg.sendData(JSON.stringify({amt,name,asset:$('as').value}));
 };
 </script>
