@@ -1,0 +1,24 @@
+﻿<!doctype html><meta charset="utf-8"><title>Deploy vault</title>
+<body style="font-family:sans-serif;max-width:720px;margin:30px auto">
+<h2>Развернуть хранилище на красивом адресе</h2>
+<div id="info">загрузка…</div><div id="btn" style="margin:16px 0"></div>
+<button id="send" disabled style="padding:10px 18px;font-size:16px">Развернуть (0.1 TON)</button>
+<pre id="log"></pre>
+<script src="tonconnect-ui.min.js"></script>
+<script>
+(async()=>{
+const d=await (await fetch('deploy.json')).json();
+document.getElementById('info').innerHTML='Адрес: <b>'+d.address+'</b><br>Сумма: 0.1 TON<br>Владелец (отправитель должен быть он): '+d.ownerFriendly;
+const ui=new TON_CONNECT_UI.TonConnectUI({manifestUrl:'https://gusfrigh-ui.github.io/ton-deploy/tonconnect-manifest.json',buttonRootId:'btn'});
+const log=m=>document.getElementById('log').textContent+=m+'\n';
+const upd=w=>{const b=document.getElementById('send');
+ if(!w){b.disabled=true;return;}
+ const ok=w.account.address.toLowerCase()===d.ownerRaw.toLowerCase();
+ b.disabled=!ok; log(ok?'Кошелёк совпадает с владельцем.':'ВНИМАНИЕ: подключён другой кошелёк ('+w.account.address+'), деплой отключён.');};
+ui.onStatusChange(upd);
+document.getElementById('send').onclick=async()=>{
+ try{const r=await ui.sendTransaction({validUntil:Math.floor(Date.now()/1000)+600,messages:[{address:d.address,amount:d.amount,stateInit:d.stateInit,payload:d.payload}]});
+ log('Отправлено. BOC: '+r.boc.slice(0,40)+'… Проверь адрес в tonviewer через минуту.');}catch(e){log('Ошибка/отмена: '+e.message);}};
+})();
+</script>
+
