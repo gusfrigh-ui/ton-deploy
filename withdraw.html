@@ -1,8 +1,28 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Вывод</title>
-<body style="font-family:sans-serif;max-width:720px;margin:30px auto;padding:0 12px">
-<h2>Вывод с хранилища</h2>
-<div id="info">загрузка…</div><div id="btn" style="margin:16px 0"></div>
-<button id="send" disabled style="padding:10px 18px;font-size:16px">Подтвердить вывод</button>
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Вывод · COINBASE</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(1200px 600px at 50% -10%,#12315a,#0b0f17 60%);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#e8eefc}
+.card{width:min(460px,92vw);background:#121826cc;border:1px solid #243049;border-radius:20px;padding:26px;box-shadow:0 20px 60px #0008;backdrop-filter:blur(6px)}
+h1{margin:0 0 4px;font-size:20px}.sub{color:#8ea0c4;font-size:13px;margin-bottom:18px}
+.amt{font-size:38px;font-weight:700;letter-spacing:-.5px;margin:6px 0 2px}.amt span{color:#4da3ff;font-size:20px;margin-left:6px}
+.lbl{font-size:12px;color:#8ea0c4;margin:14px 0 4px;text-transform:uppercase;letter-spacing:.06em}
+.addr{font-family:ui-monospace,Consolas,monospace;font-size:13px;word-break:break-all;background:#0b1220;border:1px solid #243049;border-radius:12px;padding:10px 12px}
+.warn{margin-top:14px;font-size:12px;color:#ffcf7a;background:#2a2110;border:1px solid #5b4a1f;border-radius:12px;padding:10px 12px}
+.err{color:#ff8a8a}
+#btn{margin:18px 0 10px;display:flex;justify-content:center}
+button#send{width:100%;padding:14px;border:0;border-radius:14px;font-size:16px;font-weight:600;color:#fff;background:linear-gradient(90deg,#2b7fff,#5b5bff);cursor:pointer}
+button#send:disabled{opacity:.35;cursor:not-allowed}
+pre#log{white-space:pre-wrap;font-size:12px;color:#8ea0c4;margin:12px 0 0}
+</style>
+<div class="card">
+<h1>🏦 Вывод с хранилища</h1><div class="sub">COINBASE · подтверждаешь только ты в своём кошельке</div>
+<div id="info">загрузка…</div>
+<div id="btn"></div>
+<button id="send" disabled>Подтвердить вывод</button>
 <pre id="log"></pre>
+</div>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="tonconnect-ui.min.js"></script>
 <script src="withdraw.js"></script>
+<script>try{Telegram.WebApp.ready();Telegram.WebApp.expand();}catch(e){}</script>
